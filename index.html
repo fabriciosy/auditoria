@@ -676,7 +676,7 @@ h1 em,.signature em{word-spacing:.04em}
     <nav class="links" aria-label="Principal">
       <a href="#analise">Análise</a><a href="#historico">Histórico</a><a href="#caminhos">Opções</a><a href="#servico">O que está incluído</a>
     </nav>
-    <a class="topCta" href="#questionario">Questionário</a>
+    
     <button type="button" id="indexBtn" aria-haspopup="dialog" aria-controls="indexDialog" aria-label="Abrir menu"><span></span></button>
   </div>
 </header>
@@ -765,7 +765,7 @@ h1 em,.signature em{word-spacing:.04em}
       <p class="eyebrow">Nossa recomendação</p>
       <h2 id="options">Comece pelo nome completo.</h2>
       <p class="lead">Se as clientes já conhecem o salão como Scarlet Mega Hair e você quer manter esse nome, vale avaliar primeiro o pedido para os serviços do salão.</p>
-      <a class="textLink" href="#questionario">Responder às cinco perguntas</a>
+      
     </div>
     <div class="copy">
       <h3>O que muda em cada opção?</h3>
@@ -808,7 +808,7 @@ h1 em,.signature em{word-spacing:.04em}
 
   <section class="wrap pad survey" id="questionario" aria-label="Questionário sobre a marca">
     <div id="surveyBody"></div>
-    <noscript>Abra esta página no navegador com JavaScript ativado para responder às cinco perguntas. Você também pode escrever para <a href="mailto:fabricio.barbosa.rp@gmail.com">fabricio.barbosa.rp@gmail.com</a>.</noscript>
+    <noscript>Abra esta página no navegador com JavaScript ativado para responder às cinco perguntas. Você também pode chamar no <a href="https://wa.me/5516996163403">WhatsApp</a>.</noscript>
   </section>
 </main>
 <footer>
@@ -974,13 +974,11 @@ const recipient='fabricio.barbosa.rp@gmail.com';
 const subject='Scarlet Mega Hair | Respostas sobre o registro da marca';
 function compose(){
   const body=encodeURIComponent(message());
-  const title=encodeURIComponent(subject);
   return {
-    email:'mailto:'+recipient+'?subject='+title+'&body='+body,
-    gmail:'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(recipient)+'&su='+title+'&body='+body
+    whatsapp:'https://wa.me/5516996163403?text='+body
   };
 }
-const automatic=true;
+const automatic=false;
 function goTop(el) {
   if(el) el.focus({preventScroll:true});
   byId('questionario').scrollIntoView({block:'start',behavior:'instant'});
@@ -1056,40 +1054,21 @@ const envelope='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function result(){
   const plan=guide();
   const direct=automatic;
-  const header=direct?'Toque em “Enviar respostas” para encaminhar as cinco respostas a Fabrício Barbosa pelo serviço FormSubmit.':'O e-mail vai abrir com suas cinco respostas. Toque em <strong>Enviar</strong> no aplicativo para que Fabrício Barbosa as receba.';
+  const header='O WhatsApp vai abrir com suas cinco respostas já escritas. Toque em <strong>Enviar</strong> para que Fabrício Barbosa as receba.';
   body.innerHTML='<div class="qGrid resultGrid"><div class="qLead"><p class="eyebrow">Orientação inicial</p><h2 class="sectionTitle" id="qTitle" tabindex="-1">Seu próximo passo</h2>'+
     '<div class="outcome"><small class="summaryLabel">Prioridade</small><h3>'+plan.title+'</h3><p>'+plan.action+'</p></div></div>'+
-    '<div class="formArea"><h3>Enviar por e-mail</h3>'+
-    '<p class="emailAddress">'+recipient+'</p><p class="emailHelp" id="mailHint">'+header+'</p>'+
+    '<div class="formArea"><h3>Enviar pelo WhatsApp</h3>'+
+    '<p class="emailHelp" id="mailHint">'+header+'</p>'+
     (direct?'<button type="button" id="autoSend" class="primary mailControl" aria-describedby="mailHint">'+envelope+'Enviar respostas</button>':'')+
     '<p id="sendStatus" role="status" aria-live="polite"></p>'+
-    '<div id="normalEmail"'+(direct?' hidden':'')+'><a class="primary mailControl" id="sendMail" aria-describedby="mailHint">'+envelope+'Abrir e-mail pronto</a></div>'+
-    '<div class="mailActions"><a id="sendGmail" class="secondaryLink" target="_blank" rel="noopener noreferrer"'+(direct?' hidden':'')+'>Abrir no Gmail</a><button type="button" class="secondaryLink" id="copySummary">Copiar respostas</button></div>'+
+    '<div id="normalEmail"><a class="primary mailControl" id="sendMail" target="_blank" rel="noopener noreferrer" aria-describedby="mailHint">Enviar respostas no WhatsApp</a></div>'+
+    '<div class="mailActions"><button type="button" class="secondaryLink" id="copySummary">Copiar respostas</button></div>'+
     '<p id="copyStatus" class="copyStatus" role="status"></p><textarea id="manualCopy" aria-label="Texto das respostas para copiar" class="resultText" readonly hidden></textarea>'+
     '<div class="folds"><details><summary>Como proteger a marca</summary><p>'+plan.brand+'</p><p>'+plan.activity+'</p></details><details><summary>Documentos para separar</summary><p>'+plan.materials+'</p></details><details><summary>Ver minhas respostas</summary>'+makeSummary(false)+'</details></div>'+
     '<div class="endActions"><button class="back" type="button" id="revisit">Revisar respostas</button><a class="plain" href="#inicio">Voltar ao início</a></div></div></div>';
   const text=message(), links=compose();
-  byId('sendMail').href=links.email;
-  byId('sendGmail').href=links.gmail;
+  byId('sendMail').href=links.whatsapp;
   byId('revisit').onclick=()=>{stage='review';editing=false;renderSurvey()};
-  if(direct) {
-    const button=byId('autoSend'), status=byId('sendStatus');
-    button.onclick=async()=>{
-      button.disabled=true; status.textContent='Enviando respostas...';
-      try {
-        const payload={_subject:subject,_template:'table',mensagem:message()};
-        questions.forEach((q,i)=>payload[(i+1)+'. '+q.label]=labelOf(q));
-        const response=await fetch('https://formsubmit.co/ajax/'+recipient,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
-        const data=await response.json();
-        if(!response.ok || (data.success!==true && data.success!=='true')) throw new Error('Falha no envio');
-        status.textContent='Respostas encaminhadas ao serviço de envio. Obrigada!';
-        button.textContent='Respostas encaminhadas';
-      } catch(e) {
-        status.textContent='Não foi possível confirmar o envio. Tente novamente ou use a opção de e-mail abaixo.';
-        button.disabled=false; byId('normalEmail').hidden=false; byId('sendGmail').hidden=false;
-      }
-    };
-  }
   byId('copySummary').onclick=async()=>{
     const status=byId('copyStatus'),area=byId('manualCopy');
     let success=false;
@@ -1098,7 +1077,7 @@ function result(){
       area.hidden=false;area.value=text;area.focus();area.select();area.setSelectionRange(0,text.length);
       try{success=document.execCommand('copy')}catch(_){}
     }
-    if(success){area.hidden=true;status.textContent='Respostas copiadas. Cole o texto no e-mail para Fabrício.'}
+    if(success){area.hidden=true;status.textContent='Respostas copiadas. Cole o texto no WhatsApp para Fabrício.'}
     else status.textContent='O texto está selecionado. Toque e segure para copiar.';
   };
 }
